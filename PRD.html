@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能出题 SaaS · 产品需求文档 (PRD)</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#fff; --ink:#1a1d24; --muted:#5b6472; --line:#e6e9ef;
+    --brand:#3b5bff; --brand-soft:#eef2ff; --accent:#16a34a; --warn:#d97706; --danger:#dc2626;
+    --p0:#dc2626; --p1:#d97706; --p2:#3b5bff; --p3:#64748b;
+    --radius:14px; --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);background:#f4f6fb;line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  /* hero */
+  header.hero{background:linear-gradient(135deg,#1e293b 0%,#3b5bff 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;
+    background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);border-radius:50%}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.5px;margin-bottom:18px}
+  header.hero h1{margin:0 0 10px;font-size:34px;font-weight:800;letter-spacing:-.5px}
+  header.hero p{margin:0;font-size:16px;opacity:.92;max-width:680px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:24px;margin-top:28px;font-size:13.5px;opacity:.9}
+  .meta-row b{display:block;opacity:.7;font-weight:500;font-size:12px;margin-bottom:2px}
+  /* layout */
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:32px;margin-top:36px;align-items:start}
+  nav.toc{position:sticky;top:24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;font-size:13.5px;max-height:calc(100vh - 48px);overflow:auto}
+  nav.toc h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:7px;margin-bottom:1px}
+  nav.toc a:hover{background:var(--brand-soft);color:var(--brand)}
+  main{min-width:0}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;margin-bottom:22px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  section.card h2{margin:0 0 6px;font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+  section.card h2 .num{background:var(--brand);color:#fff;width:30px;height:30px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+  h3{font-size:16.5px;margin:26px 0 10px;font-weight:700}
+  h4{font-size:14.5px;margin:18px 0 8px;font-weight:700;color:#334155}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:5px 0}
+  code{background:#f1f3f9;padding:1.5px 6px;border-radius:5px;font-size:13px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;color:#b3306b}
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#f8fafc;font-weight:700;color:#334155}
+  tr:nth-child(even) td{background:#fcfdff}
+  /* tags */
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .p0{background:#fde8e8;color:var(--p0)} .p1{background:#fdf0e0;color:var(--p1)}
+  .p2{background:#e8edff;color:var(--p2)} .p3{background:#eef1f5;color:var(--p3)}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:600;
+    padding:3px 10px;border-radius:7px;margin:2px 4px 2px 0}
+  /* callout */
+  .callout{border-left:4px solid var(--brand);background:var(--brand-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .callout.warn{border-color:var(--warn);background:#fef9ee}
+  .callout.ok{border-color:var(--accent);background:#eefaf1}
+  .callout b{color:inherit}
+  /* persona / feature cards */
+  .grid{display:grid;gap:14px;margin:14px 0}
+  .grid.c2{grid-template-columns:1fr 1fr}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .mini{border:1px solid var(--line);border-radius:11px;padding:15px 16px;background:#fcfdff}
+  .mini h4{margin:0 0 6px;color:var(--ink)}
+  .mini p{margin:0;font-size:13px;color:var(--muted)}
+  .kpi{font-size:26px;font-weight:800;color:var(--brand);line-height:1.1}
+  .kpi small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px}
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .flow .step{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600}
+  .flow .arr{color:var(--brand);font-weight:800}
+  hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 50px}
+  .legend{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{display:none}.grid.c2,.grid.c3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">PRD · 产品需求文档 v1.0</span>
+    <h1>智能出题 SaaS 系统</h1>
+    <p>面向中小学教师的 AI 教学助手：以知识图谱驱动的智能出题为核心，覆盖「教·练·测·评·辅」全链路，让备课与个性化教学效率提升 5 倍。</p>
+    <div class="meta-row">
+      <div><b>文档版本</b>v1.0（待审阅）</div>
+      <div><b>创建日期</b>2026-06-03</div>
+      <div><b>核心场景</b>K12 数学（可扩展多学科）</div>
+      <div><b>目标用户</b>学科教师 / 教研组 / 学校</div>
+      <div><b>状态</b><span class="tag p1">评审中</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <h4>目录</h4>
+  <a href="#bg">1 · 背景与目标</a>
+  <a href="#user">2 · 用户与画像</a>
+  <a href="#scope">3 · 产品范围</a>
+  <a href="#f1">4.1 · 教学管理</a>
+  <a href="#f2">4.2 · 知识库与智能出题</a>
+  <a href="#f3">4.3 · AI 讲解</a>
+  <a href="#f4">4.4 · 作业 / 考试 / 批改</a>
+  <a href="#f5">4.5 · 学情分析</a>
+  <a href="#f6">4.6 · 错题本 / 个性化推荐</a>
+  <a href="#f7">4.7 · 看板与家校协同</a>
+  <a href="#flow">5 · 核心业务流程</a>
+  <a href="#priority">6 · 优先级与路线图</a>
+  <a href="#metrics">7 · 成功指标</a>
+  <a href="#nfr">8 · 非功能需求</a>
+  <a href="#risk">9 · 风险与开放问题</a>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section class="card" id="bg">
+  <h2><span class="num">1</span>背景与目标</h2>
+  <p class="sub">为什么要做这个产品，要解决谁的什么问题。</p>
+
+  <h3>1.1 行业背景与痛点</h3>
+  <ul>
+    <li><b>备课出题耗时</b>：教师平均每周花 6–10 小时在找题、组卷、排版上，重复劳动多。</li>
+    <li><b>分层教学难落地</b>：一个班 40+ 学生水平差异大，教师无力为每人定制练习。</li>
+    <li><b>讲评效率低</b>：错题讲解一对多，无法兼顾个体，课后答疑不及时。</li>
+    <li><b>学情靠经验</b>：缺乏数据化的知识点掌握度诊断，干预滞后。</li>
+    <li><b>题库分散</b>：试题散落在 Word / PDF / 教辅，难复用、难检索、难结构化。</li>
+  </ul>
+
+  <h3>1.2 产品定位</h3>
+  <div class="callout">
+    <b>一句话定位：</b>一个以「知识图谱 + 题库 + AI」为引擎的教师智能工作台 —— 教师输入教学意图（章节 / 知识点 / 难度 / 学情），系统自动产出可用的练习、试卷与讲解，并基于学生作答持续优化教学决策。
+  </div>
+
+  <h3>1.3 业务目标（North Star）</h3>
+  <div class="grid c3">
+    <div class="mini"><div class="kpi">↓80%<small>单次组卷耗时（10min→2min）</small></div></div>
+    <div class="mini"><div class="kpi">↑5×<small>教师个性化练习产能</small></div></div>
+    <div class="mini"><div class="kpi">≥60%<small>月活教师周留存</small></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="user">
+  <h2><span class="num">2</span>用户角色与画像</h2>
+  <p class="sub">谁会用、各自关心什么。</p>
+  <table>
+    <thead><tr><th style="width:130px">角色</th><th>核心诉求</th><th>关键场景</th></tr></thead>
+    <tbody>
+      <tr><td><b>学科教师</b><br><span class="tag p2">主角色</span></td>
+        <td>快速出题组卷、批改省力、精准讲评、掌握班级学情</td>
+        <td>备课时智能组卷、布置分层作业、查看薄弱知识点、一键生成讲解</td></tr>
+      <tr><td><b>学生</b></td>
+        <td>有针对性的练习、看得懂的讲解、即时答疑</td>
+        <td>完成作业、看 AI 逐步解析、刷错题、自适应推题</td></tr>
+      <tr><td><b>教研组长 / 备课组</b></td>
+        <td>统一题库与教学标准、共享优质试卷、横向班级对比</td>
+        <td>维护校本题库、审核题目质量、分析年级学情</td></tr>
+      <tr><td><b>学校管理者</b></td>
+        <td>教学质量监控、资源管控、合规</td>
+        <td>查看全校教学数据看板、账号与权限管理</td></tr>
+      <tr><td><b>家长</b><br><span class="tag p3">轻量</span></td>
+        <td>了解孩子学习情况</td><td>接收作业完成 / 学情周报推送</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="card" id="scope">
+  <h2><span class="num">3</span>产品范围（功能地图）</h2>
+  <p class="sub">本期边界：做什么、不做什么。</p>
+  <div class="grid c2">
+    <div class="mini"><h4>✅ 本期范围（In Scope）</h4>
+      <p>教学管理、知识图谱与题库、智能出题/组卷、AI 讲解、在线作业与考试、自动批改（客观题+主观题辅助）、学情分析、错题本与个性化推荐、数据看板。</p></div>
+    <div class="mini"><h4>🚫 暂不包含（Out of Scope）</h4>
+      <p>直播 / 录播课、IM 即时聊天、电商支付积分商城、硬件（答题器/平板）、非考试类素质评价、与第三方教务系统的深度打通（仅留接口）。</p></div>
+  </div>
+  <div class="flow">
+    <span class="step">① 教学管理</span><span class="arr">→</span>
+    <span class="step">② 知识库 / 智能出题</span><span class="arr">→</span>
+    <span class="step">③ 作业 / 考试</span><span class="arr">→</span>
+    <span class="step">④ 自动批改</span><span class="arr">→</span>
+    <span class="step">⑤ AI 讲解</span><span class="arr">→</span>
+    <span class="step">⑥ 学情分析 / 推荐</span><span class="arr">↺</span>
+  </div>
+</section>
+
+<!-- 4.1 -->
+<section class="card" id="f1">
+  <h2><span class="num">4.1</span>教学管理</h2>
+  <p class="sub">支撑所有教学活动的组织与权限底座。</p>
+  <h3>功能需求</h3>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>TM-01</td><td>组织架构管理</td><td>学校 / 年级 / 班级 / 学科多级结构；支持跨班任教</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>TM-02</td><td>师生账号与角色</td><td>教师、学生、教研组长、管理员、家长 5 类角色；批量导入（Excel）</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>TM-03</td><td>权限（RBAC）</td><td>按角色 + 数据范围控权（本班 / 本年级 / 全校）</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>TM-04</td><td>课程 / 教学计划</td><td>关联教材版本与章节，制定单元教学进度</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>TM-05</td><td>班级花名册 / 分组</td><td>支持按层次（A/B/C）自定义分组，用于分层布置</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>TM-06</td><td>家长绑定</td><td>学生关联家长账号，接收推送</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+  <h3>关键交互</h3>
+  <ul>
+    <li>管理员一键导入全校师生 → 系统自动建班建账号 → 短信/二维码激活。</li>
+    <li>教师首次登录绑定所授班级与教材版本，后续所有出题默认按此上下文。</li>
+  </ul>
+</section>
+
+<!-- 4.2 -->
+<section class="card" id="f2">
+  <h2><span class="num">4.2</span>知识库与智能出题 <span class="tag p0" style="font-size:12px">核心</span></h2>
+  <p class="sub">产品的引擎：结构化题库 + 知识图谱 + 智能组卷。</p>
+
+  <h3>4.2.1 知识图谱 / 知识点体系</h3>
+  <ul>
+    <li>内置 K12 数学知识点树（教材版本对齐：人教 / 北师 / 苏教等），节点含：知识点、前置依赖、能力维度（运算/推理/建模/应用）。</li>
+    <li>支持校本自定义增删知识点与关系；知识点与题目多对多关联。</li>
+  </ul>
+
+  <h3>4.2.2 题库管理</h3>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>QB-01</td><td>结构化题目模型</td><td>题干、选项、答案、解析、知识点、难度、题型、来源、标签、能力维度</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>QB-02</td><td>多题型支持</td><td>单选/多选/判断/填空/解答/证明/作图；含数学公式（LaTeX）与图形</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>QB-03</td><td>批量导入与解析</td><td>Word/PDF/图片 → OCR + 公式识别 → 结构化入库（AI 自动打标）</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>QB-04</td><td>三级题库</td><td>平台公共库 / 校本库 / 教师私有库，权限隔离与共享</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>QB-05</td><td>题目查重 / 质量审核</td><td>相似题检测，教研组审核流，标记错题/争议题</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>QB-06</td><td>难度自动校准</td><td>基于真实作答正确率动态修正难度系数</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2.3 智能出题 / 组卷</h3>
+  <p>三种出题模式：</p>
+  <div class="grid c3">
+    <div class="mini"><h4>① 条件智能组卷</h4><p>教师设定知识点、难度分布、题型配比、总分/题量、时长，系统从题库自动选题成卷。</p></div>
+    <div class="mini"><h4>② AI 生成新题</h4><p>基于知识点和示例题，LLM 生成全新变式题（含答案与解析），教师审核后入库。</p></div>
+    <div class="mini"><h4>③ 学情驱动组卷</h4><p>针对班级/个人薄弱知识点，自动生成靶向练习（与 4.6 联动）。</p></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>AG-01</td><td>条件组卷引擎</td><td>支持多约束（知识点覆盖、难度梯度、题型/分值配比、避免重复），秒级出卷</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>AG-02</td><td>AI 变式生成</td><td>「举一反三」生成同知识点新题，可控难度，强制人工审核入库</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>AG-03</td><td>组卷模板</td><td>预设「随堂练/单元卷/期中卷/竞赛卷」模板，一键套用</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>AG-04</td><td>试卷预览 / 编辑 / 换题</td><td>可视化编辑、单题替换（同知识点同难度智能推荐）、双栏排版</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>AG-05</td><td>导出</td><td>导出 Word/PDF（含答题卡），支持 A/B 卷（防作弊乱序）</td><td><span class="tag p1">P1</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>质量红线：</b>所有 AI 生成题目（AG-02）默认进入「待审核」状态，必须教师确认正确性后方可发布给学生，避免错误内容误导。</div>
+</section>
+
+<!-- 4.3 -->
+<section class="card" id="f3">
+  <h2><span class="num">4.3</span>AI 讲解题目 <span class="tag p0" style="font-size:12px">核心</span></h2>
+  <p class="sub">把「答案」变成「学会」。</p>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>AI-01</td><td>分步解析</td><td>给出逐步推导（含公式渲染），而非仅最终答案；标注关键步骤与所用知识点</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>AI-02</td><td>多种讲法</td><td>同一题提供「标准解法 / 巧解 / 通俗解释」切换</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>AI-03</td><td>苏格拉底式追问</td><td>学生看不懂时，AI 不直接给答案，而是引导式提问启发（防止抄答案）</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>AI-04</td><td>错因归因</td><td>结合学生错误答案，定位错在哪一步、属于哪类错误（概念/计算/审题）</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>AI-05</td><td>举一反三</td><td>讲完后推送 1–3 道同类变式题巩固</td><td><span class="tag p2">P2</span></td></tr>
+      <tr><td>AI-06</td><td>教师讲评稿生成</td><td>为高频错题一键生成课堂讲评提纲（教师用）</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>教育原则：</b>面向学生的 AI 默认开启「引导优先」模式，作业未提交前不直接给出最终答案，保护学习过程。教师端可全量查看。</div>
+</section>
+
+<!-- 4.4 -->
+<section class="card" id="f4">
+  <h2><span class="num">4.4</span>在线作业 / 考试 / 自动批改 <span class="tag p1" style="font-size:12px">扩展</span></h2>
+  <p class="sub">让出好的题真正流转起来并自动产生数据。</p>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>HW-01</td><td>布置作业 / 考试</td><td>选卷 → 指定班级/分组/个人 → 设定时间窗、限时、是否乱序</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>HW-02</td><td>分层布置</td><td>同一作业按 A/B/C 组推送不同难度版本</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>HW-03</td><td>学生在线作答</td><td>支持公式输入、拍照上传手写过程、草稿区；断点续答</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>HW-04</td><td>客观题自动批改</td><td>选择/判断/填空即时判分</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>HW-05</td><td>主观题 AI 辅助批改</td><td>解答题按步骤给分建议 + 错因，教师一键采纳/修正</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>HW-06</td><td>拍照批改</td><td>纸质作业拍照 → OCR 识别 → 自动批改（线下转线上）</td><td><span class="tag p2">P2</span></td></tr>
+      <tr><td>HW-07</td><td>防作弊（考试场景）</td><td>乱序、限时、切屏提醒、A/B 卷</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4.5 -->
+<section class="card" id="f5">
+  <h2><span class="num">4.5</span>学情分析与学生画像 <span class="tag p1" style="font-size:12px">扩展</span></h2>
+  <p class="sub">把作答数据变成教学决策。</p>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>LA-01</td><td>知识点掌握度</td><td>基于作答正确率建模，输出每个知识点的掌握热力图（个人/班级）</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>LA-02</td><td>班级学情报告</td><td>整体正确率、难度分布、高频错题 Top N、薄弱知识点排序</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>LA-03</td><td>学生个人画像</td><td>能力雷达图（运算/推理/建模/应用）、进步曲线、错题分布</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>LA-04</td><td>诊断与建议</td><td>AI 生成「下一步教什么 / 谁需要补哪块」的教学建议</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>LA-05</td><td>横向对比</td><td>同年级班级间、历次考试间趋势对比（教研用）</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4.6 -->
+<section class="card" id="f6">
+  <h2><span class="num">4.6</span>错题本与个性化推荐 <span class="tag p1" style="font-size:12px">扩展</span></h2>
+  <p class="sub">闭环的关键：从「发现薄弱」到「针对性强化」。</p>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>RC-01</td><td>自动错题本</td><td>学生错题自动归集，按知识点分类，附 AI 讲解</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td>RC-02</td><td>错题重练</td><td>错题变式重做，连续答对 N 次标记为「已掌握」</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>RC-03</td><td>自适应推题</td><td>基于掌握度模型动态推送难度合适的练习（IRT/规则混合）</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>RC-04</td><td>个性化作业包</td><td>系统为每个学生生成「专属练习」，教师一键下发</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4.7 -->
+<section class="card" id="f7">
+  <h2><span class="num">4.7</span>数据看板与家校协同 <span class="tag p2" style="font-size:12px">扩展</span></h2>
+  <table>
+    <thead><tr><th style="width:60px">编号</th><th>需求</th><th>说明</th><th style="width:70px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>DB-01</td><td>教师工作台看板</td><td>待批改、作业完成率、班级薄弱点、近期活动一屏概览</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td>DB-02</td><td>管理者看板</td><td>全校活跃、教学量、质量趋势</td><td><span class="tag p2">P2</span></td></tr>
+      <tr><td>DB-03</td><td>家长周报</td><td>孩子作业完成、知识点掌握、进步亮点（自动推送）</td><td><span class="tag p2">P2</span></td></tr>
+      <tr><td>DB-04</td><td>消息通知</td><td>作业下发/截止提醒、批改完成提醒（站内+微信/短信）</td><td><span class="tag p1">P1</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 5 -->
+<section class="card" id="flow">
+  <h2><span class="num">5</span>核心业务流程</h2>
+  <p class="sub">三条主链路串起全部功能。</p>
+
+  <h3>主流程 A：教师备课出题</h3>
+  <div class="flow">
+    <span class="step">选章节/知识点</span><span class="arr">→</span>
+    <span class="step">设定难度题型配比</span><span class="arr">→</span>
+    <span class="step">智能组卷</span><span class="arr">→</span>
+    <span class="step">预览/换题/编辑</span><span class="arr">→</span>
+    <span class="step">发布作业/导出</span>
+  </div>
+
+  <h3>主流程 B：学生练习闭环</h3>
+  <div class="flow">
+    <span class="step">收到作业</span><span class="arr">→</span>
+    <span class="step">在线作答</span><span class="arr">→</span>
+    <span class="step">自动批改</span><span class="arr">→</span>
+    <span class="step">看 AI 讲解</span><span class="arr">→</span>
+    <span class="step">错题入本</span><span class="arr">→</span>
+    <span class="step">自适应重练</span><span class="arr">↺</span>
+  </div>
+
+  <h3>主流程 C：数据驱动教学</h3>
+  <div class="flow">
+    <span class="step">汇总作答数据</span><span class="arr">→</span>
+    <span class="step">知识点掌握建模</span><span class="arr">→</span>
+    <span class="step">学情报告+诊断</span><span class="arr">→</span>
+    <span class="step">靶向组卷/个性化推题</span><span class="arr">↺</span>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="card" id="priority">
+  <h2><span class="num">6</span>优先级与版本路线图</h2>
+  <p class="sub">先跑通最小闭环，再做智能与规模化。</p>
+  <table>
+    <thead><tr><th style="width:90px">阶段</th><th>目标</th><th>包含能力</th></tr></thead>
+    <tbody>
+      <tr><td><b>MVP</b><br><span class="tag p0">P0</span></td>
+        <td>跑通「出题→作业→批改→讲解」最小闭环</td>
+        <td>教学管理底座、题库与知识点、条件智能组卷、客观题批改、AI 分步讲解、基础学情、自动错题本</td></tr>
+      <tr><td><b>V1.1</b><br><span class="tag p1">P1</span></td>
+        <td>提升智能度与教学深度</td>
+        <td>AI 变式生成、主观题 AI 批改、分层布置、学生画像、自适应推题、苏格拉底讲解、工作台看板</td></tr>
+      <tr><td><b>V1.2</b><br><span class="tag p2">P2</span></td>
+        <td>规模化与生态</td>
+        <td>拍照批改、考试防作弊、管理者看板、家长周报、多学科扩展、难度自动校准</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 7 -->
+<section class="card" id="metrics">
+  <h2><span class="num">7</span>成功指标（Metrics）</h2>
+  <div class="grid c2">
+    <div class="mini"><h4>北极星指标</h4><p>每周由教师发布的「智能组卷/作业」数量 × 学生有效完成率。</p></div>
+    <div class="mini"><h4>激活</h4><p>新教师 7 天内完成首次「出题→布置」的比例 ≥ 50%。</p></div>
+    <div class="mini"><h4>留存</h4><p>教师月活周留存 ≥ 60%；学生作业完成率 ≥ 85%。</p></div>
+    <div class="mini"><h4>效率</h4><p>平均组卷耗时 ≤ 2 分钟；AI 讲解满意度（点赞率）≥ 80%。</p></div>
+    <div class="mini"><h4>质量</h4><p>AI 生成题人工审核通过率 ≥ 85%；AI 批改与教师终评一致率 ≥ 90%。</p></div>
+    <div class="mini"><h4>商业</h4><p>学校/班级续费率 ≥ 70%；付费转化（试用→付费）≥ 20%。</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="card" id="nfr">
+  <h2><span class="num">8</span>非功能性需求</h2>
+  <table>
+    <thead><tr><th style="width:130px">维度</th><th>要求</th></tr></thead>
+    <tbody>
+      <tr><td>性能</td><td>组卷响应 ≤ 3s；页面首屏 ≤ 2s；AI 讲解流式输出首字 ≤ 2s</td></tr>
+      <tr><td>并发</td><td>支持单校 5000 学生同时在线考试不卡顿（典型 SaaS 多租户）</td></tr>
+      <tr><td>可用性</td><td>核心服务可用性 ≥ 99.9%；考试场景断网可续答、自动保存</td></tr>
+      <tr><td>多端</td><td>教师端 Web 为主；学生端 Web + 微信小程序 / App</td></tr>
+      <tr><td>数据安全</td><td>未成年人信息保护、数据加密、最小权限、操作审计</td></tr>
+      <tr><td>合规</td><td>符合《未成年人保护法》《个人信息保护法》《生成式 AI 服务管理办法》，AI 内容标识与审核</td></tr>
+      <tr><td>可扩展</td><td>学科可插拔（数学先行，物理/化学/英语后续复用框架）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 9 -->
+<section class="card" id="risk">
+  <h2><span class="num">9</span>风险与开放问题</h2>
+  <table>
+    <thead><tr><th style="width:160px">风险 / 问题</th><th>影响</th><th>对策 / 待决策</th></tr></thead>
+    <tbody>
+      <tr><td>AI 出题/讲解准确性</td><td>错误内容误导学生，信任崩塌</td><td>强制人工审核闭环 + 答案校验器（符号计算）+ 用户反馈纠错</td></tr>
+      <tr><td>学生用 AI 抄答案</td><td>失去练习意义</td><td>引导优先模式、提交前不给答案、过程留痕</td></tr>
+      <tr><td>题库冷启动</td><td>无题可组卷</td><td>预置公共题库 + 批量导入工具 + AI 生成补充</td></tr>
+      <tr><td>数学公式/手写识别精度</td><td>影响录题与批改体验</td><td>选型专业公式 OCR，人工兜底校对</td></tr>
+      <tr><td>多教材版本对齐</td><td>知识点映射成本高</td><td>先覆盖主流版本，建立映射维护机制</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <b>待你审阅决策的开放问题：</b>
+    <ol style="margin:8px 0 0">
+      <li>首发学科与学段范围？（建议：初中数学先行）</li>
+      <li>商业模式：按校 / 按班 / 按教师席位 / 按学生 订阅？</li>
+      <li>学生端形态优先级：微信小程序 vs App？</li>
+      <li>是否需要与现有校园教务/钉钉/企业微信打通？</li>
+      <li>AI 能力自研还是接入第三方大模型（成本 vs 可控）？</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  智能出题 SaaS · 产品需求文档 (PRD) v1.0 · 2026-06-03 · 待审阅　|　配套文档见 <code>TRD.html</code>
+</footer>
+
+</main>
+</div>
+</div>
+</body>
+</html>

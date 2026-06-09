@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── 纸张（默认 light）── 暖白卷面 · 朱砂批改红 ── */
+  :root {
+    --c-ink:    #f6f2ea;   /* 背景纸（更暖）*/
+    --c-panel:  #fdfcf8;   /* 卡片纸 */
+    --c-line:   #ece4d6;   /* 分隔线（更浅更柔）*/
+    --c-muted:  #9b9280;   /* 淡墨 */
+    --c-fg:     #2e2a22;   /* 浓墨（暖褐黑，不死黑）*/
+    --c-accent:     #b0432f;  /* 朱砂：留给印章 / 标记 / 选中 */
+    --c-accent-dim: #8f3122;  /* 深朱砂 */
+    --c-accent-soft: rgba(176,67,47,0.075);
+    /* 按钮专用：更柔的砖红 + 暖白字，降低对比冲击 */
+    --c-btn:       #bd5c45;
+    --c-btn-hover: #a94a34;
+    --c-on-accent: #fcf4ee;
+    --grain: 0.22;
+    color-scheme: light;
+  }
+
+  /* ── 墨板（dark）── 暖黑如墨 · 不用冷蓝 ── */
+  :root.dark {
+    --c-ink:    #1c1916;
+    --c-panel:  #25211c;
+    --c-line:   #3a342a;
+    --c-muted:  #a59b8a;
+    --c-fg:     #ece6da;
+    --c-accent:     #d6604a;
+    --c-accent-dim: #b0432f;
+    --c-accent-soft: rgba(214,96,74,0.12);
+    --c-btn:       #c2563f;
+    --c-btn-hover: #d6604a;
+    --c-on-accent: #fdf6f1;
+    --grain: 0.4;
+    color-scheme: dark;
+  }
+
+  html, body, #root { height: 100%; }
+
+  body {
+    @apply bg-ink text-fg font-sans antialiased;
+    font-feature-settings: "ss01", "cv01";
+  }
+
+  /* 纸张颗粒纹理 —— 取代 AI 辉光渐变 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--grain);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+  :root.dark body::before { mix-blend-mode: screen; }
+
+  #root { position: relative; z-index: 1; }
+
+  ::selection { background: var(--c-accent-soft); }
+
+  /* 细描边滚动条 */
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--c-line);
+    border-radius: 0;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  h1, h2, h3, .font-serif { font-family: theme('fontFamily.serif'); }
+}
+
+@layer components {
+  /* 卡片 = 一页纸：柔描边、缓圆角、暖投影 */
+  .card {
+    @apply bg-panel border border-line rounded-xl;
+    box-shadow: 0 1px 2px rgba(70,55,40,0.025), 0 14px 34px -24px rgba(70,52,38,0.26);
+    transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
+  }
+  .card:hover {
+    box-shadow: 0 2px 4px rgba(70,55,40,0.05), 0 18px 40px -20px rgba(70,52,38,0.38);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium
+      transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary:active, .btn-ghost:active { transform: translateY(1px); }
+  /* 主按钮：柔砖红 + 暖白字，低对比 */
+  .btn-primary {
+    @apply btn font-normal;
+    color: var(--c-on-accent);
+    background: var(--c-btn);
+    box-shadow: 0 1px 2px rgba(120,50,30,0.10);
+  }
+  .btn-primary:hover { background: var(--c-btn-hover); }
+  .btn-ghost {
+    @apply btn border border-line text-fg bg-transparent;
+  }
+  .btn-ghost:hover { border-color: var(--c-accent); color: var(--c-accent); }
+
+  /* 输入 = 填空：底线为主的卷面字段 */
+  .input {
+    @apply w-full rounded-lg bg-transparent border border-line px-3 py-2 text-sm text-fg
+      placeholder:text-muted transition-colors;
+    font-variant-numeric: tabular-nums;
+  }
+  .input:focus {
+    @apply outline-none;
+    border-color: var(--c-accent);
+    box-shadow: inset 0 -2px 0 var(--c-accent-soft);
+  }
+  .label {
+    @apply block text-xs font-medium text-muted mb-1.5;
+  }
+
+  /* 标签 = 批注贴 */
+  .chip {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium;
+  }
+
+  /* 导航 = 目录条 */
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition-colors relative;
+  }
+  .nav-link:hover { color: var(--c-fg); }
+  .nav-link-active {
+    color: var(--c-fg);
+    font-weight: 500;
+    background: var(--c-accent-soft);
+  }
+  /* 选中项左侧朱砂书签 */
+  .nav-link-active::before {
+    content: "";
+    position: absolute;
+    left: -3px; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 1.1rem;
+    background: var(--c-accent);
+    border-radius: 0 2px 2px 0;
+  }
+}
+
+@layer utilities {
+  /* 卷面行号 / 统计数字：等宽衬线 */
+  .tnum { font-variant-numeric: tabular-nums; }
+  .rule-t { border-top: 1px solid var(--c-line); }
+
+  /* 入场：内容轻微淡入上浮，去掉静止的僵硬感 */
+  @keyframes pageRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* 用 backwards 而非 both：保留入场动画，但动画结束后不再作为 fixed 定位的包含块
+     （否则会把弹窗的 fixed inset-0 锚到内容容器、挤出视口）。 */
+  .page-rise { animation: pageRise .42s cubic-bezier(.21,.6,.35,1) backwards; }
+
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .fade-in { animation: fadeIn .5s ease both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-rise, .fade-in { animation: none; }
+  }
+}
+
+/* ── Markdown 讲解渲染 ── */
+.md { color: var(--c-fg); font-size: 0.875rem; line-height: 1.7; }
+.md > :first-child { margin-top: 0; }
+.md h1, .md h2, .md h3, .md h4 {
+  font-family: theme('fontFamily.serif'); font-weight: 600; color: var(--c-fg);
+  margin: 1rem 0 .5rem;
+}
+.md h1 { font-size: 1.15rem; } .md h2 { font-size: 1.05rem; } .md h3 { font-size: 1rem; }
+.md p { margin: .5rem 0; }
+.md ul, .md ol { margin: .5rem 0; padding-left: 1.3rem; }
+.md ul { list-style: disc; } .md ol { list-style: decimal; }
+.md li { margin: .25rem 0; }
+.md strong { font-weight: 600; color: var(--c-fg); }
+.md code { padding: .05rem .3rem; border-radius: 4px; background: var(--c-accent-soft); color: var(--c-accent); font-size: .85em; }
+.md pre { margin: .6rem 0; padding: .75rem; border-radius: 8px; background: var(--c-ink); border: 1px solid var(--c-line); overflow-x: auto; }
+.md pre code { background: transparent; color: var(--c-fg); padding: 0; font-size: .8rem; line-height: 1.45; }
+.md hr { margin: .8rem 0; border: 0; border-top: 1px solid var(--c-line); }
+.md blockquote { border-left: 2px solid var(--c-accent); padding-left: .75rem; color: var(--c-muted); margin: .5rem 0; }
+.md table { border-collapse: collapse; margin: .5rem 0; font-size: .85em; }
+.md th, .md td { border: 1px solid var(--c-line); padding: .3rem .6rem; }
+.md .katex-display { margin: .6rem 0; overflow-x: auto; overflow-y: hidden; }
+.md svg { max-width: 100%; height: auto; margin: .6rem 0; display: block;
+  background: var(--c-panel); border: 1px solid var(--c-line); border-radius: 8px; padding: .4rem; }
+
+/* ── 把页面里硬编码的 text-white / gray 映射到墨色令牌（两套主题通用）── */
+.text-white   { color: var(--c-fg) !important; }
+.text-gray-100 { color: var(--c-fg) !important; }
+.text-gray-200 { color: var(--c-fg) !important; }
+.text-gray-300 { color: var(--c-muted) !important; }
