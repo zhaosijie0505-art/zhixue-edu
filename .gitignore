@@ -13,6 +13,9 @@ venv/
 node_modules/
 frontend/dist/
 
+# 本地数据卷挂载覆盖（不进仓库）
+docker-compose.override.yml
+
 # OMC / Claude session state
 .omc/
 .claude/
