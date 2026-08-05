@@ -70,6 +70,8 @@ class Paper(Base):
     __tablename__ = "papers"
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(128))
+    curriculum: Mapped[str] = mapped_column(String(32), default="domestic", index=True)  # domestic|alevel|ib|vce|...
+    subject: Mapped[str] = mapped_column(String(32), default="math", index=True)
     total_score: Mapped[float] = mapped_column(Float, default=0)
     duration: Mapped[int] = mapped_column(Integer, default=45)  # minutes
     question_ids: Mapped[list] = mapped_column(JSON, default=list)

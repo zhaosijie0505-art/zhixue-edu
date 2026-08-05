@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, Paper } from "../lib/api";
-import { PageHeader, Spinner, Empty } from "../components/ui";
+import { PageHeader, Spinner, Empty, Badge } from "../components/ui";
+import { useScope } from "../lib/scope";
 
 export default function Papers() {
+  const { curriculum, subject } = useScope();
   const [items, setItems] = useState<Paper[] | null>(null);
   const nav = useNavigate();
 
-  const load = () => api.get<Paper[]>("/papers").then(setItems).catch(() => setItems([]));
-  useEffect(() => { load(); }, []);
+  const load = () => {
+    setItems(null);
+    api
+      .get<Paper[]>(`/papers?curriculum=${curriculum.id}&subject=${subject.id}`)
+      .then(setItems)
+      .catch(() => setItems([]));
+  };
+  useEffect(() => { load(); }, [curriculum.id, subject.id]);
 
   const del = async (id: number) => {
     if (!confirm("确定删除这份试卷？")) return;
@@ -28,7 +36,14 @@ export default function Papers() {
       <PageHeader
         title="我的试卷"
         desc="历史生成的试卷 · 可查看详情、布置为作业或导出。"
-        actions={<Link to="/generate" className="btn-primary">开始组卷</Link>}
+        actions={
+          <>
+            <Badge className="bg-brand/15 text-brand self-center">
+              {curriculum.short} · {subject.label}
+            </Badge>
+            <Link to="/generate" className="btn-primary">开始组卷</Link>
+          </>
+        }
       />
       {items === null ? (
         <Spinner />
