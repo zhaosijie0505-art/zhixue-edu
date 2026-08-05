@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, KnowledgePoint } from "../lib/api";
 import { QTYPE_LABEL } from "./ui";
+import { useScope } from "../lib/scope";
 
 export default function QuestionEditor({
   kps,
@@ -11,6 +12,7 @@ export default function QuestionEditor({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { curriculum, subject } = useScope();
   const [stem, setStem] = useState("");
   const [qtype, setQtype] = useState("single");
   const [optA, setOptA] = useState("");
@@ -43,6 +45,8 @@ export default function QuestionEditor({
           : null;
       await api.post("/questions", {
         stem,
+        curriculum: curriculum.id,
+        subject: subject.id,
         qtype,
         options,
         answer,
@@ -67,7 +71,12 @@ export default function QuestionEditor({
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="relative card w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-soft">
         <div className="sticky top-0 bg-panel border-b border-line px-6 py-4 flex items-center justify-between">
-          <h3 className="font-medium text-white">录入题目</h3>
+          <h3 className="font-medium text-white">
+            录入题目
+            <span className="ml-2 text-xs font-normal text-muted">
+              {curriculum.short} · {subject.label}
+            </span>
+          </h3>
           <button className="text-muted hover:text-white" onClick={onClose}>✕</button>
         </div>
         <div className="p-6 space-y-4">
