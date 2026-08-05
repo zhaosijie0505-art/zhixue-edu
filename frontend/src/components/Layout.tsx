@@ -37,9 +37,9 @@ export default function Layout() {
             <span className="relative leading-none">智</span>
           </div>
           <div>
-            <div className="font-serif text-[17px] font-semibold text-fg leading-none">智学</div>
+            <div className="font-serif text-[17px] font-semibold text-fg leading-none">智学全科</div>
             <div className="text-[10px] text-muted leading-none mt-1 tracking-wide">
-              卷面工坊
+              教学辅助系统
             </div>
           </div>
         </div>

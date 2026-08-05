@@ -4,7 +4,7 @@
 set -euo pipefail
 
 API="${API:-http://localhost:8002}"
-ROOT="${ROOT:-/Users/zsj/Downloads/高中全科电子课本}"
+ROOT="${ROOT:-./高中全科电子课本}"   # 电子课本根目录，可用 ROOT=/path/to/books 覆盖
 LOGIN_USER="${LOGIN_USER:-teacher}"
 LOGIN_PASS="${LOGIN_PASS:-teacher123}"
 CURRICULUM="domestic"

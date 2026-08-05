@@ -43,12 +43,12 @@ export default function Login() {
             <span className="absolute inset-[3px] rounded-[4px] border border-white/30" />
             <span className="relative leading-none">智</span>
           </div>
-          <span className="font-serif text-lg font-semibold text-fg">智学 · 卷面工坊</span>
+          <span className="font-serif text-lg font-semibold text-fg">智学 · 全科教学辅助系统</span>
         </div>
 
         <div className="relative max-w-md pl-6">
           <div className="text-xs text-brand tracking-[0.3em] uppercase mb-5">
-            Exam Paper Studio
+            All-Subject Teaching Assistant
           </div>
           <h1 className="font-serif text-[44px] font-semibold text-fg leading-[1.15] tracking-tight">
             为每一堂课，
@@ -69,7 +69,7 @@ export default function Login() {
         </div>
 
         <div className="relative text-xs text-muted pl-6 tracking-wide">
-          © 2026 智学 · 面向中学教师的备课工作台
+          © 2026 智学全科 · 面向中学教师的全科教学辅助系统
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default function Login() {
               <span className="absolute inset-[3px] border border-white/30" />
               <span className="relative leading-none">智</span>
             </div>
-            <span className="font-serif text-lg font-semibold text-fg">智学</span>
+            <span className="font-serif text-lg font-semibold text-fg">智学全科</span>
           </div>
 
           <h2 className="font-serif text-2xl font-semibold text-fg">欢迎回来</h2>

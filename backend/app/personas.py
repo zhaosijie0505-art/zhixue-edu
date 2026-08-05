@@ -6,12 +6,19 @@ _SUBJECT_GUIDE_CN = {
     "physics": "先点明物理情景与受力/过程，量带单位。",
     "chemistry": "方程式配平并标状态条件，分清宏观与微观。",
     "biology": "讲清概念与生命过程，结合图示。",
+    "chinese": "扣文本与语境，讲清手法、结构与情感，引原文佐证。",
+    "english": "拆解词汇、语法与语篇逻辑，给例句；必要时中英对照。",
+    "politics": "原理+材料两结合，术语规范，逻辑链清晰。",
+    "history": "时空定位先行，史料实证，讲清因果与影响。",
+    "geography": "图文结合，讲清区位/过程/成因，规范使用地理术语。",
+    "it": "算法与数据为主线，多用伪代码/流程图，少堆文字。",
 }
 _SUBJECT_CN = {
     "math": "数学", "physics": "物理", "chemistry": "化学", "biology": "生物",
     "spec_math": "专业数学", "gen_math": "普通数学", "psychology": "心理学",
     "it": "信息技术", "economics": "经济学", "accounting": "会计",
-    "business": "商务管理", "legal": "法律研究", "english": "英语", "chinese": "中文",
+    "business": "商务管理", "legal": "法律研究", "english": "英语", "chinese": "语文",
+    "politics": "思想政治", "history": "历史", "geography": "地理",
 }
 
 _SUBJECT_EN = {

@@ -1,6 +1,10 @@
-# 智学 · 智能出题 SaaS
+# 智学全科 · 全科教学辅助系统（zhixue-edu）
 
-面向中小学教师的 AI 教学助手：以知识图谱驱动的智能组卷为核心，覆盖「教·练·测·评·辅」全链路。
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+面向中小学教师的 AI 全科教学辅助系统：以知识图谱驱动的智能组卷为核心，覆盖国内高中及 A-Level / IB / 澳洲四州多课程体系的全部学科，贯通「教·练·测·评·辅」全链路。
+
+> 项目由「智学 · 智能出题 SaaS」（原目录 `math_test`）更名扩展而来。数据库名已由 `mathsaas` 改为 `zhixue`：若本机存有旧的 `pgdata` 卷，请先 `docker compose down -v` 再启动（种子数据会自动重建）。
 
 - **后端**：FastAPI + SQLAlchemy + PostgreSQL，JWT 鉴权
 - **知识库**：MinIO 对象存储（教材/教辅/试卷资料）
@@ -68,3 +72,12 @@ cd frontend && npm install && npm run dev   # http://localhost:5173，自动代�
 
 - `PRD.html` — 产品需求文档
 - `TRD.html` — 技术方案文档
+
+## 安全说明
+
+- `.env` 已被 `.gitignore` 排除，请勿提交真实 API Key；参考 `.env.example` 配置
+- `docker-compose.yml` 中的数据库口令、MinIO 账号、`SECRET_KEY` 均为**本地演示默认值**，生产部署务必替换
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源，欢迎 Issue 与 PR。

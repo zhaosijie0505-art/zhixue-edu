@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # Postgres
-    database_url: str = "postgresql+psycopg2://saas:saas@db:5432/mathsaas"
+    database_url: str = "postgresql+psycopg2://saas:saas@db:5432/zhixue"
 
     # Auth
     secret_key: str = "change-me-in-prod-super-secret-key"

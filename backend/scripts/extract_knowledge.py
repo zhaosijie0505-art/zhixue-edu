@@ -10,7 +10,7 @@ import fitz
 
 ROOT = os.environ.get("ROOT", "/Users/zsj/Downloads/高中全科电子课本")
 DB = dict(host=os.environ.get("DB_HOST", "localhost"), port=int(os.environ.get("DB_PORT", "5432")),
-          dbname="mathsaas", user="saas", password="saas")
+          dbname="zhixue", user="saas", password="saas")
 CURRICULUM = "domestic"
 MAP = [("高中数学/人教版(A版)", "math"), ("高中物理/人教版", "physics"),
        ("高中化学/人教版", "chemistry"), ("高中生物/人教版", "biology")]

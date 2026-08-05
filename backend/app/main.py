@@ -84,7 +84,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="智能出题 SaaS API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="智学全科教学辅助系统 API", version="2.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

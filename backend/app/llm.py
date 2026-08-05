@@ -12,11 +12,13 @@ MODE_LABEL = {"step": "分步精解", "socratic": "苏格拉底式引导", "simp
 SUBJECT_LABEL = {
     "math": "高中数学", "physics": "高中物理",
     "chemistry": "高中化学", "biology": "高中生物",
+    "chinese": "高中语文", "english": "高中英语",
+    "politics": "高中思想政治", "history": "高中历史",
+    "geography": "高中地理",
     "spec_math": "专业数学", "gen_math": "普通数学",
     "psychology": "心理学", "it": "信息技术",
     "economics": "经济学", "accounting": "会计",
     "business": "商务管理", "legal": "法律研究",
-    "english": "英语", "chinese": "中文",
 }
 
 SUBJECT_LABEL_EN = {
@@ -27,6 +29,7 @@ SUBJECT_LABEL_EN = {
     "economics": "Economics", "accounting": "Accounting",
     "business": "Business Studies", "legal": "Legal Studies",
     "english": "English", "chinese": "Chinese",
+    "politics": "Politics", "history": "History", "geography": "Geography",
 }
 
 _CURRICULUM_LABEL = {
@@ -84,9 +87,20 @@ def _chat(prompt: str, max_tokens: int = 1500, temperature: float = 0.4,
     return _strip_think(content)
 
 
+def _teacher_persona(q: models.Question) -> str:
+    """按题目所属「课程体系 × 学科」生成讲解老师人设。"""
+    curriculum = getattr(q, "curriculum", "domestic") or "domestic"
+    subject = getattr(q, "subject", "math") or "math"
+    if curriculum != "domestic":
+        cur = _CURRICULUM_LABEL.get(curriculum, curriculum.upper())
+        subj = SUBJECT_LABEL_EN.get(subject, subject)
+        return f"你是一位资深 {cur} {subj} 老师"
+    return f"你是一位资深{SUBJECT_LABEL.get(subject, '高中')}老师"
+
+
 def _build_prompt(q: models.Question, mode: str, student_answer: str | None) -> str:
     parts = [
-        f"你是一位资深初中数学老师。请用「{MODE_LABEL.get(mode, '分步精解')}」的方式讲解下面这道题。",
+        f"{_teacher_persona(q)}。请用「{MODE_LABEL.get(mode, '分步精解')}」的方式讲解下面这道题。",
         f"题目：{q.stem}",
     ]
     if q.options:
@@ -159,7 +173,7 @@ def _extract_text(file_bytes: bytes, content_type: str, filename: str) -> str:
 
 def _parse_prompt(text: str) -> str:
     return (
-        "你是一位教学助手，负责从文档中提取数学题目，以 JSON 格式返回。\n\n"
+        "你是一位教学助手，负责从文档中提取题目（不限学科，数理化生文史地英均可），以 JSON 格式返回。\n\n"
         "结构如下（只返回 JSON，不要其他文字）：\n"
         '{"questions": [{"stem": "题干", "qtype": "single/fill/solve/judge", '
         '"options": {"A": "...", "B": "..."} 或 null, "answer": "标准答案", '
@@ -296,6 +310,12 @@ _SYLLABUS = {
     ("domestic", "physics"): "中国大陆人教版高中物理",
     ("domestic", "chemistry"): "中国大陆人教版高中化学",
     ("domestic", "biology"): "中国大陆人教版高中生物",
+    ("domestic", "chinese"): "中国大陆统编版高中语文",
+    ("domestic", "english"): "中国大陆人教版高中英语",
+    ("domestic", "politics"): "中国大陆统编版高中思想政治",
+    ("domestic", "history"): "中国大陆统编版高中历史",
+    ("domestic", "geography"): "中国大陆人教版高中地理",
+    ("domestic", "it"): "中国大陆高中信息技术（新课标）",
     ("alevel", "math"): "Cambridge International AS & A Level Mathematics (9709)",
     ("alevel", "physics"): "Cambridge International AS & A Level Physics (9702)",
     ("alevel", "chemistry"): "Cambridge International AS & A Level Chemistry (9701)",

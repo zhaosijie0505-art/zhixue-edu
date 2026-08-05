@@ -15,6 +15,7 @@ frontend/dist/
 
 # OMC / Claude session state
 .omc/
+.claude/
 
 # OS
 .DS_Store

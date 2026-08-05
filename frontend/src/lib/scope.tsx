@@ -17,7 +17,7 @@ export const CURRICULA: Curriculum[] = [
   { id: "qce", label: "QCE · 昆州", short: "QCE" },
 ];
 
-// ── 学科(subject)── 先只上理科,后续再加文科/语言
+// ── 学科(subject)── 全科覆盖:理科 + 文科 + 语言 + 商科社科
 export interface Subject {
   id: string;
   label: string;
@@ -39,6 +39,9 @@ export const SUBJECTS: Subject[] = [
   { id: "legal", label: "法律研究", icon: "⚖" },
   { id: "english", label: "英语", icon: "A" },
   { id: "chinese", label: "中文", icon: "中" },
+  { id: "politics", label: "思想政治", icon: "☆" },
+  { id: "history", label: "历史", icon: "史" },
+  { id: "geography", label: "地理", icon: "◍" },
 ];
 
 // 澳洲四州的全科清单（顺序即切换器展示顺序）
@@ -48,9 +51,12 @@ const AU_FULL = [
   "english", "chinese",
 ];
 
-// 各体系开放的学科。国内/A-Level/IB 暂为理科四科;澳洲四州开全科。
+// 各体系开放的学科。国内开高考全科;A-Level/IB 为理科四科;澳洲四州开全科。
 const SUBJECTS_BY_CURRICULUM: Record<string, string[]> = {
-  domestic: ["math", "physics", "chemistry", "biology"],
+  domestic: [
+    "chinese", "math", "english", "physics", "chemistry", "biology",
+    "politics", "history", "geography", "it",
+  ],
   alevel: ["math", "physics", "chemistry", "biology"],
   ib: ["math", "physics", "chemistry", "biology"],
   // 澳洲四州开全科：数学三档(Methods/Specialist/General)+理科+心理+IT+商科社科+语言
@@ -58,6 +64,11 @@ const SUBJECTS_BY_CURRICULUM: Record<string, string[]> = {
   hsc: AU_FULL,
   wace: AU_FULL,
   qce: AU_FULL,
+};
+
+// 个别学科在不同体系下叫法不同（国内叫「语文」,海外语言科叫「中文」）
+const LABEL_OVERRIDES: Record<string, Record<string, string>> = {
+  domestic: { chinese: "语文" },
 };
 
 interface ScopeCtx {
@@ -86,7 +97,11 @@ export function ScopeProvider({ children }: { children: ReactNode }) {
     () =>
       (SUBJECTS_BY_CURRICULUM[curriculum.id] ?? [])
         .map((id) => SUBJECTS.find((s) => s.id === id)!)
-        .filter(Boolean),
+        .filter(Boolean)
+        .map((s) => {
+          const label = LABEL_OVERRIDES[curriculum.id]?.[s.id];
+          return label ? { ...s, label } : s;
+        }),
     [curriculum.id]
   );
 
