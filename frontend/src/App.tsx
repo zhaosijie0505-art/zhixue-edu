@@ -3,6 +3,7 @@ import { useAuth } from "./lib/auth";
 import { Toaster } from "./lib/toast";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
+import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import Questions from "./pages/Questions";
 import Generate from "./pages/Generate";
@@ -20,7 +21,7 @@ function Protected({ children }: { children: JSX.Element }) {
     return (
       <div className="min-h-screen grid place-items-center text-muted">加载中…</div>
     );
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/welcome" replace />;
   return children;
 }
 
@@ -29,6 +30,7 @@ export default function App() {
     <>
     <Toaster />
     <Routes>
+      <Route path="/welcome" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route
         element={

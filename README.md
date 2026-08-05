@@ -1,15 +1,19 @@
-# 智学全科 · 全科教学辅助系统（zhixue-edu）
+# 智学全科 · 全科教学辅助系统
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-面向中小学教师的 AI 全科教学辅助系统：以知识图谱驱动的智能组卷为核心，覆盖国内高中及 A-Level / IB / 澳洲四州多课程体系的全部学科，贯通「教·练·测·评·辅」全链路。
+面向中小学教师的 AI 全科教学辅助系统：以知识图谱驱动的智能组卷为核心，覆盖国内高中及 A-Level / IB / 澳洲四州（VCE·HSC·WACE·QCE）多课程体系，贯通「教·练·测·评·辅」全链路。
 
-> 项目由「智学 · 智能出题 SaaS」（原目录 `math_test`）更名扩展而来。数据库名已由 `mathsaas` 改为 `zhixue`：若本机存有旧的 `pgdata` 卷，请先 `docker compose down -v` 再启动（种子数据会自动重建）。
+![产品首页](docs/landing.png)
+
+![登录页](docs/login.png)
+
+## 技术栈
 
 - **后端**：FastAPI + SQLAlchemy + PostgreSQL，JWT 鉴权
 - **知识库**：MinIO 对象存储（教材/教辅/试卷资料）
-- **前端**：React + Vite + TypeScript + Tailwind（Linear / Vercel 极简风）
-- **AI 讲解**：可接 OpenAI / Anthropic；未配置 Key 时使用内置兜底讲解，应用照常可用
+- **前端**：React + Vite + TypeScript + Tailwind
+- **AI**：可接 OpenAI / Anthropic / MiniMax；未配置 Key 时使用内置兜底讲解，应用照常可用
 - **编排**：Docker Compose 一键拉起
 
 ## 一键启动
@@ -18,7 +22,7 @@
 docker compose up --build
 ```
 
-首次启动会自动：建表 → 初始化 MinIO 桶 → 注入种子数据（教师账号、班级学生、初中数学知识点与题库）。
+首次启动会自动：建表 → 初始化 MinIO 桶 → 注入种子数据（演示账号、班级学生、初中数学知识点与题库）。
 
 | 服务 | 地址 |
 |------|------|
@@ -27,9 +31,9 @@ docker compose up --build
 | MinIO 控制台 | http://localhost:9101 （minioadmin / minioadmin） |
 | MinIO S3 API | http://localhost:9100 |
 
-> 端口可在 `docker-compose.yml` 调整（本机 8000/8080/9000/9001 已被占用，故默认改用 8002/8090/9100/9101）。
+> 端口可在 `docker-compose.yml` 调整。
 
-## 演示账号
+### 演示账号
 
 | 角色 | 用户名 | 密码 |
 |------|--------|------|
@@ -38,19 +42,21 @@ docker compose up --build
 
 ## 核心功能
 
-1. **教学管理** — 班级 / 学生 / 分层分组
-2. **题库与知识图谱** — 结构化题目、按知识点/难度/题型筛选、录入
+1. **多体系全科** — 国内高考全科（语数英理化生政史地+信息技术）与 A-Level / IB / 澳洲四州课程体系切换
+2. **题库与知识图谱** — 结构化题目、按知识点/难度/题型筛选、AI 按官方考纲生成知识点体系与批量出题
 3. **智能组卷** — 按知识点 + 难度区间 + 题型配比秒级出卷，难度梯度排版
-4. **AI 讲解** — 分步精解 / 通俗解释 / 苏格拉底式引导，三种讲法切换
-5. **作业管理** — 试卷一键布置到班级，跟踪状态
-6. **知识库** — 拖拽上传资料到 MinIO 对象存储
+4. **AI 讲解** — 分步精解 / 通俗解释 / 苏格拉底式引导，按学科自动切换讲解人设
+5. **作业与批改** — 试卷一键布置到班级，在线作答、客观题自动批改、错题本归集
+6. **知识库** — 拖拽上传资料到 MinIO 对象存储，支持从文档 AI 抽题入库
 
-## 启用真实 AI 讲解（可选）
+> 仓库自带的种子数据仅含 30 道初中数学演示题；其余学科题库可在应用内通过「AI 生成知识点 → 批量出题」填充（需配置 LLM Key）。
+
+## 启用真实 AI（可选）
 
 复制 `.env.example` 为 `.env` 并填入：
 
 ```bash
-LLM_PROVIDER=openai          # 或 anthropic
+LLM_PROVIDER=openai          # 或 anthropic / minimax
 LLM_API_KEY=sk-xxxx
 LLM_MODEL=gpt-4o-mini
 ```
@@ -62,16 +68,11 @@ LLM_MODEL=gpt-4o-mini
 ```bash
 # 后端
 cd backend && pip install -r requirements.txt
-uvicorn app.main:app --reload     # 需自行提供 Postgres / MinIO，或改用本地配置
+uvicorn app.main:app --reload     # 需自行提供 Postgres / MinIO
 
 # 前端
 cd frontend && npm install && npm run dev   # http://localhost:5173，自动代理 /api 到 :8000
 ```
-
-## 配套文档
-
-- `PRD.html` — 产品需求文档
-- `TRD.html` — 技术方案文档
 
 ## 安全说明
 
