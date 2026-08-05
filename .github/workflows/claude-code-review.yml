@@ -36,13 +36,22 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          # 审查摘要固定更新在同一条评论里
-          use_sticky_comment: "true"
-          # 放行发布评论所需的工具（gh 命令 + action 内置的 MCP 评论工具），否则审查结果发不出去
-          claude_args: '--allowed-tools "Bash(gh pr comment:*),Bash(gh pr review:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api:*),mcp__github_inline_comment__create_inline_comment,mcp__github_comment__update_claude_comment"'
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            你是本仓库的代码审查机器人。请用中文审查这个 Pull Request：
+            1. 先执行 `gh pr diff ${{ github.event.pull_request.number }}` 查看改动，必要时读取相关源文件
+            2. 重点检查：正确性（逻辑/边界/异常）、安全（注入/越权/密钥）、回归风险
+              （是否破坏「课程体系 × 学科」双维度过滤等现有行为）、可维护性（与现有风格一致）
+            3. 审查完成后，必须执行以下命令把报告发布出去（这是最后一步，不可省略）：
+               gh pr comment ${{ github.event.pull_request.number }} --body "<审查报告>"
+
+            报告格式：开头一行总体结论（✅ 可合并 / ⚠️ 建议修改 / ❌ 需要修改），
+            然后按严重程度列出问题（引用 文件:行号），每个问题给出具体修改建议；
+            无问题则简短说明检查了哪些方面。
+          # 只放行只读 git/gh 查询 + 发评论；报告通过 gh pr comment 发布
+          claude_args: '--allowed-tools "Read,Grep,Glob,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*)"'
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
 
