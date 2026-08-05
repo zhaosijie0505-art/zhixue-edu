@@ -569,6 +569,8 @@ def generate_paper(
     total = sum(q.score for q in selected)
     paper = models.Paper(
         title=cfg.title,
+        curriculum=cfg.curriculum,
+        subject=cfg.subject,
         total_score=total,
         duration=cfg.duration,
         question_ids=[q.id for q in selected],
@@ -607,6 +609,9 @@ def assemble_paper(
     total = sum(q.score for q in selected)
     paper = models.Paper(
         title=cfg.title,
+        # 手动组卷没有显式 scope：从第一道题推断（勾选来源于同一学科的题库列表）
+        curriculum=selected[0].curriculum,
+        subject=selected[0].subject,
         total_score=total,
         duration=cfg.duration,
         question_ids=[q.id for q in selected],
@@ -623,13 +628,18 @@ def assemble_paper(
 
 
 @router.get("", response_model=list[schemas.PaperOut])
-def list_papers(db: Session = Depends(get_db), current: models.User = Depends(auth.get_current_user)):
-    return (
-        db.query(models.Paper)
-        .filter(models.Paper.owner_id == current.id)
-        .order_by(models.Paper.id.desc())
-        .all()
-    )
+def list_papers(
+    curriculum: str | None = None,
+    subject: str | None = None,
+    db: Session = Depends(get_db),
+    current: models.User = Depends(auth.get_current_user),
+):
+    query = db.query(models.Paper).filter(models.Paper.owner_id == current.id)
+    if curriculum:
+        query = query.filter(models.Paper.curriculum == curriculum)
+    if subject:
+        query = query.filter(models.Paper.subject == subject)
+    return query.order_by(models.Paper.id.desc()).all()
 
 
 @router.get("/{pid}", response_model=schemas.PaperDetailOut)

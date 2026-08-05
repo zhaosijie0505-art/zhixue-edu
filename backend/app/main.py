@@ -48,6 +48,26 @@ def _run_migrations():
                     "curriculum VARCHAR(32) DEFAULT 'domestic'")
             add_col(conn, "knowledge_docs", "subject",
                     "subject VARCHAR(32) DEFAULT 'math'")
+            # 试卷维度：按「课程体系 × 学科」区分
+            add_col(conn, "papers", "curriculum",
+                    "curriculum VARCHAR(32) DEFAULT 'domestic'")
+            add_col(conn, "papers", "subject",
+                    "subject VARCHAR(32) DEFAULT 'math'")
+            # 回填历史试卷：优先取组卷 config 里的学科；手动卷从第一道题推断
+            try:
+                conn.execute(text(
+                    "UPDATE papers SET curriculum = config->>'curriculum', subject = config->>'subject' "
+                    "WHERE config IS NOT NULL AND config->>'subject' IS NOT NULL"
+                ))
+                conn.execute(text(
+                    "UPDATE papers p SET curriculum = q.curriculum, subject = q.subject "
+                    "FROM questions q "
+                    "WHERE (p.config IS NULL OR p.config->>'subject' IS NULL) "
+                    "AND jsonb_array_length(p.question_ids::jsonb) > 0 "
+                    "AND q.id = (p.question_ids->>0)::int"
+                ))
+            except Exception:
+                pass
             # 把历史中文学科名归一为 id
             conn.execute(text("UPDATE knowledge_points SET subject='math' WHERE subject='数学'"))
             conn.execute(text("UPDATE questions SET subject='math' WHERE subject='数学'"))

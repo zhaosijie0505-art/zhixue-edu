@@ -157,6 +157,8 @@ class PaperUpdate(BaseModel):
 class PaperOut(BaseModel):
     id: int
     title: str
+    curriculum: str = "domestic"
+    subject: str = "math"
     total_score: float
     duration: int
     question_ids: list
