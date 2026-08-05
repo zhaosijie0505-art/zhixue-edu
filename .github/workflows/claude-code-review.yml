@@ -1,0 +1,33 @@
+# 提 PR 后自动触发 Claude 代码审查，结果以评论形式贴在 PR 上
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            请用中文审查这个 Pull Request。重点关注：
+            1. 正确性：逻辑缺陷、边界条件、异常处理
+            2. 安全：注入、越权、密钥泄漏（本项目含 FastAPI 后端与 JWT 鉴权）
+            3. 回归风险：是否破坏「课程体系 × 学科」双维度过滤等现有行为
+            4. 可维护性：与现有代码风格是否一致
+            只报告值得处理的问题并给出具体修改建议，按严重程度排序；无问题就简短说明。
+          use_sticky_comment: "true"
